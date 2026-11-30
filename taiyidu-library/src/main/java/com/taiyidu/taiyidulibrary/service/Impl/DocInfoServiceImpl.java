@@ -44,8 +44,8 @@ public class DocInfoServiceImpl implements DocInfoService{
 //            key = CacheConstants.NEW_DOC_KEY,
 //            sync = true)
     @DistributedCacheable(
-            cacheKey = "taiyidulibrary:DocPageInfoDto:showNewDoc",
-            lockKey = "lock:taiyidulibrary:DocPageInfoDto:showNewDoc",
+            cacheKey = "'taiyidulibrary:DocPageInfoDto:showNewDoc'",
+            lockKey = "'lock:taiyidulibrary:DocPageInfoDto:showNewDoc'",
             ttlMinutes = 30,
             nullTtlMinutes = 2,
             waitTime = 100
@@ -67,8 +67,8 @@ public class DocInfoServiceImpl implements DocInfoService{
      */
     @Override
     @DistributedCacheable(
-            cacheKey = "taiyidulibrary:DocPageInfoDto:showRecommendDoc",
-            lockKey = "lock:taiyidulibrary:DocPageInfoDto:showRecommendDoc",
+            cacheKey = "'taiyidulibrary:DocPageInfoDto:showRecommendDoc'",
+            lockKey = "'lock:taiyidulibrary:DocPageInfoDto:showRecommendDoc'",
             ttlMinutes = 30,
             nullTtlMinutes = 2,
             waitTime = 100

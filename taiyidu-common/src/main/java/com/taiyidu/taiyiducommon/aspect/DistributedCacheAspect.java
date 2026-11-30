@@ -6,11 +6,18 @@ import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
+import org.aspectj.lang.reflect.MethodSignature;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
+import org.springframework.context.expression.MethodBasedEvaluationContext;
+import org.springframework.core.DefaultParameterNameDiscoverer;
+import org.springframework.core.ParameterNameDiscoverer;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.expression.ExpressionParser;
+import org.springframework.expression.spel.standard.SpelExpressionParser;
 import org.springframework.stereotype.Component;
 
+import java.lang.reflect.Method;
 import java.util.Collections;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
@@ -23,10 +30,29 @@ public class DistributedCacheAspect {
     private final RedisTemplate<String, Object> redisTemplate;
     private final RedissonClient redissonClient;
 
+    // SpEL 解析器与参数名发现器
+    private final ExpressionParser parser = new SpelExpressionParser();
+    private final ParameterNameDiscoverer parameterNameDiscoverer = new DefaultParameterNameDiscoverer();
+
     @Around("@annotation(distributedCacheable)")
     public Object around(ProceedingJoinPoint pjp, DistributedCacheable distributedCacheable) throws Throwable {
-        String cacheKey = distributedCacheable.cacheKey();
-        String lockKey = distributedCacheable.lockKey();
+//        String cacheKey = distributedCacheable.cacheKey();
+//        String lockKey = distributedCacheable.lockKey();
+
+        // 1. 解析 SpEL 动态 Key
+        MethodSignature signature = (MethodSignature) pjp.getSignature();
+        Method method = signature.getMethod();
+        Object[] args = pjp.getArgs();
+
+        MethodBasedEvaluationContext context = new MethodBasedEvaluationContext(
+                null, method, args, parameterNameDiscoverer);
+
+        String cacheKey = parser.parseExpression(distributedCacheable.cacheKey()).getValue(context, String.class);
+        String lockKey = parser.parseExpression(distributedCacheable.lockKey()).getValue(context, String.class);
+
+
+
+
 
         // 1. 第一次查缓存
         Object cached = redisTemplate.opsForValue().get(cacheKey);
