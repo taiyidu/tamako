@@ -1,7 +1,11 @@
 package com.taiyidu.taiyidulibrary.service.Impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.meilisearch.sdk.Client;
+import com.meilisearch.sdk.SearchRequest;
+import com.meilisearch.sdk.model.Searchable;
 import com.taiyidu.taiyiducommon.annotation.DistributedCacheable;
 import com.taiyidu.taiyiducommon.exception.BusinessException;
 import com.taiyidu.taiyidulibrary.domain.dto.DocPageInfoDto;
@@ -14,6 +18,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RedissonClient;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -29,6 +35,10 @@ import java.util.stream.Collectors;
 public class DocInfoServiceImpl implements DocInfoService{
     private final DocInfoMapper docInfoMapper;
     private final DocFavoriteMapper docFavoriteMapper;
+    @Autowired
+    private Client client;
+    @Value("${meilisearch.index}")
+    private String indexName;
     /**
      * 新书榜单展示
      * @return List<DocPageInfoDto> 展示dto的list
@@ -100,5 +110,35 @@ public class DocInfoServiceImpl implements DocInfoService{
         List<Long> docIds = docFavoritesList.stream().map(DocFavorite::getDocId).collect(Collectors.toList());
         List<DocInfo> docInfos = docInfoMapper.selectBatchIds(docIds);
         return BeanUtil.copyToList(docInfos, DocPageInfoDto.class);
+    }
+
+    @Override
+    public List<DocPageInfoDto> searcher(String keyword) {
+        SearchRequest.SearchRequestBuilder builder = SearchRequest.builder();
+//        builder.page(page);
+//        builder.hitsPerPage(size);
+
+        // 关键词
+        if (StrUtil.isNotBlank(keyword)) {
+            builder.q(keyword);
+        }
+
+//        // 分类筛选（前提是该字段已设为 filterableAttributes）
+//        if (StrUtil.isNotBlank(category)) {
+//            builder.filter(new String[]{"category = " + category});
+//        }
+
+//        // 价格排序（前提是该字段已设为 sortableAttributes）
+//        if (order == 0) {
+//            builder.sort(new String[]{"price:asc"});
+//        } else if (order == 1) {
+//            builder.sort(new String[]{"price:desc"});
+//        }
+
+        Searchable result = client.index(indexName).search(builder.build());
+        List<DocPageInfoDto> docPageInfoDtos = result.getHits().stream().map(
+                docPageInfoDto -> BeanUtil.mapToBean(docPageInfoDto, DocPageInfoDto.class, false))
+                .collect(Collectors.toList());
+        return docPageInfoDtos;
     }
 }

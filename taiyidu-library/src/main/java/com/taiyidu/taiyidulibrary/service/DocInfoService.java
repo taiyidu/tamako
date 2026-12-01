@@ -10,4 +10,6 @@ public interface DocInfoService {
     List<DocPageInfoDto> showRecommendDoc();
 
     List<DocPageInfoDto> showFavoriteDoc();
+
+    List<DocPageInfoDto> searcher(String keyword);
 }

@@ -10,6 +10,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -59,6 +60,12 @@ public class DocInfoController {
     public Result<List<DocPageInfoDto>> showFavoriteDoc(){
         log.info("showFavoriteDoc");
         List<DocPageInfoDto> docList = docInfoService.showFavoriteDoc();
+        return Result.success(docList);
+    }
+    @GetMapping("/searcher")
+    public Result<List<DocPageInfoDto>> searcher(@RequestParam String keyword){
+        log.info("searcher keyword: {}", keyword);
+        List<DocPageInfoDto> docList = docInfoService.searcher(keyword);
         return Result.success(docList);
     }
 }

@@ -22,3 +22,7 @@ spring:
           - data-id: redis.yaml
             refresh: true
 
+meilisearch:
+  host: http://8.133.177.47:7700
+  master-key: taiyidutamakolibrary
+  index: tamako
