@@ -5,5 +5,4 @@ import com.taiyidu.taiyidulibrary.domain.po.DocInfo;
 import org.apache.ibatis.annotations.Mapper;
 
 @Mapper
-public interface DocInfoMapper extends BaseMapper<DocInfo> {
-}
+public interface DocInfoMapper extends BaseMapper<DocInfo> { }
