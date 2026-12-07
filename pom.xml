@@ -15,10 +15,11 @@
         <module>taiyidu-common</module>
         <module>taiyidu-library</module>
         <module>gateway</module>
+        <module>taiyidu-file</module>
     </modules>
 
     <properties>
-        <java.version>1.8</java.version>
+        <java.version>17</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <spring-boot.version>2.6.13</spring-boot.version>
@@ -95,8 +96,8 @@
                     <artifactId>maven-compiler-plugin</artifactId>
                     <version>3.8.1</version>
                     <configuration>
-                        <source>${java.version}</source>
-                        <target>${java.version}</target>
+                        <!-- JDK 17：用 release 同时约束字节码版本和可用 API（比 source/target 严格） -->
+                        <release>${java.version}</release>
                         <encoding>UTF-8</encoding>
                     </configuration>
                 </plugin>

@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: taiyidu-file
+  cloud:
+    nacos:
+      server-addr: localhost:8848
+      discovery:
+        namespace: tamako
+      config:
+        namespace: tamako
+        file-extension: yaml
+        refresh-enabled: true
+        shared-configs:
+          - data-id: mysql.yaml
+            refresh: true
+          - data-id: mybatisplus.yaml
+            refresh: true
+          - data-id: logging.yaml
+            refresh: true
+          - data-id: jwtconfig.yaml
+            refresh: true
+aliyun:
+  oss:
+    endpoint: oss-cn-beijing.aliyuncs.com
+    access-key-id: ${OSS_ACCESS_KEY_ID}
+    access-key-secret: ${OSS_ACCESS_KEY_SECRET}
+    bucket-name: taiyidu
+

@@ -2,16 +2,14 @@ package com.taiyidu.taiyidulibrary.controller;
 
 import com.taiyidu.taiyiducommon.result.Result;
 import com.taiyidu.taiyidulibrary.domain.dto.DocPageInfoDto;
+import com.taiyidu.taiyidulibrary.domain.dto.SaveDocInfoDto;
 import com.taiyidu.taiyidulibrary.service.DocInfoService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -67,5 +65,9 @@ public class DocInfoController {
         log.info("searcher keyword: {}", keyword);
         List<DocPageInfoDto> docList = docInfoService.searcher(keyword);
         return Result.success(docList);
+    }
+    @PostMapping("/savedocinfo")
+    public Result<?> saveDocInfo(@RequestBody SaveDocInfoDto dto) {
+        return Result.success();
     }
 }
