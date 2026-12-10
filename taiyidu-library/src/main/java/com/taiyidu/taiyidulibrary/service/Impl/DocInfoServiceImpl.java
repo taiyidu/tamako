@@ -7,8 +7,10 @@ import com.meilisearch.sdk.Client;
 import com.meilisearch.sdk.SearchRequest;
 import com.meilisearch.sdk.model.Searchable;
 import com.taiyidu.taiyiducommon.annotation.DistributedCacheable;
+import com.taiyidu.taiyiducommon.constant.UserContext;
 import com.taiyidu.taiyiducommon.exception.BusinessException;
 import com.taiyidu.taiyidulibrary.domain.dto.DocPageInfoDto;
+import com.taiyidu.taiyidulibrary.domain.dto.SaveDocInfoDto;
 import com.taiyidu.taiyidulibrary.domain.po.DocFavorite;
 import com.taiyidu.taiyidulibrary.domain.po.DocInfo;
 import com.taiyidu.taiyidulibrary.mapper.DocFavoriteMapper;
@@ -25,6 +27,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import javax.print.Doc;
+import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -140,5 +143,31 @@ public class DocInfoServiceImpl implements DocInfoService{
                 docPageInfoDto -> BeanUtil.mapToBean(docPageInfoDto, DocPageInfoDto.class, false))
                 .collect(Collectors.toList());
         return docPageInfoDtos;
+    }
+
+    /**
+     * 现在保存的时候默认的设置的状态不是发布的状态
+     * @param dto 保存的dto
+     */
+    @Override
+    public void saveDocInfo(SaveDocInfoDto dto) {
+        DocInfo docInfo = new DocInfo();
+        BeanUtils.copyProperties(dto, docInfo);
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null) {
+            throw new BusinessException("登录消息有误或者位置错误，请向管理员申报");
+        }
+        String userId = (String) auth.getPrincipal(); // 拿网关传的 ID
+        docInfo.setUploaderId(UserContext.getUserId());
+        docInfo.setFileSize(0L);
+        docInfo.setDownloadCount(0L);
+        docInfo.setCollectCount(0);
+        //TODO 仙子啊是测试状态就直接将提交状态改成已提交
+        docInfo.setAuditStatus(1);
+        docInfo.setViewCount(0L);
+        docInfo.setIsDeleted(0);
+        docInfo.setCreateTime(LocalDateTime.now());
+        docInfo.setUpdateTime(LocalDateTime.now());
+        docInfoMapper.insert(docInfo);
     }
 }

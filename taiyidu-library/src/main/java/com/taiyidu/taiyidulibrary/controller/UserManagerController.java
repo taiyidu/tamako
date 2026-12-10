@@ -1,10 +1,8 @@
 package com.taiyidu.taiyidulibrary.controller;
 
+import com.taiyidu.taiyiducommon.constant.UserContext;
 import com.taiyidu.taiyiducommon.result.Result;
-import com.taiyidu.taiyidulibrary.domain.dto.LoginDTO;
-import com.taiyidu.taiyidulibrary.domain.dto.LoginRespDto;
-import com.taiyidu.taiyidulibrary.domain.dto.RegisterDTO;
-import com.taiyidu.taiyidulibrary.domain.dto.SysUserDto;
+import com.taiyidu.taiyidulibrary.domain.dto.*;
 import com.taiyidu.taiyidulibrary.service.UserManagerService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,9 +26,23 @@ public class UserManagerController {
         return Result.success(userManagerService.getUserInfo());
     }
     @PostMapping("/register")
-    public Result register(@RequestBody RegisterDTO registerDTO) {
+    public Result<?> register(@RequestBody RegisterDTO registerDTO) {
         log.info("register: {}", registerDTO.getUsername());
         userManagerService.register(registerDTO);
         return Result.success("注册成功");
+    }
+
+    @PostMapping("/favorites")
+    public Result<?> favorites(@RequestBody SaveFavoritesDoc saveFavoritesDoc){
+        log.info("favorites{}", UserContext.getUserId());
+        userManagerService.favorites(saveFavoritesDoc);
+        return Result.success("收藏成功");
+    }
+
+    @PostMapping("/unfavorites")
+    public Result<?> unfavorites(@RequestBody SaveFavoritesDoc saveFavoritesDoc){
+        log.info("unfavorites{}",UserContext.getUserId());
+        userManagerService.unfavorites(saveFavoritesDoc);
+        return Result.success("收藏成功");
     }
 }

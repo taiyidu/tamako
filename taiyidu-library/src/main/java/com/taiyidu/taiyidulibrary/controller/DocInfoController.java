@@ -11,6 +11,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
+import javax.validation.Valid;
 import java.util.List;
 
 @Slf4j
@@ -67,7 +68,9 @@ public class DocInfoController {
         return Result.success(docList);
     }
     @PostMapping("/savedocinfo")
-    public Result<?> saveDocInfo(@RequestBody SaveDocInfoDto dto) {
+    public Result<?> saveDocInfo(@Valid @RequestBody SaveDocInfoDto dto) {
+        log.info("saveDocInfo: {}", dto);
+        docInfoService.saveDocInfo(dto);
         return Result.success();
     }
 }

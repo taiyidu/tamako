@@ -90,7 +90,7 @@ public class FileManagerServiceImpl implements FileManagerService {
 
         //向前端展示的文件
         FileUploadDto fileUploadDto = new FileUploadDto();
-        fileUploadDto.setFileKey(objectName);
+        fileUploadDto.setFileKey(ossUtil.buildPublicUrl(objectName));
         //返回上传的结果
         return fileUploadDto;
     }

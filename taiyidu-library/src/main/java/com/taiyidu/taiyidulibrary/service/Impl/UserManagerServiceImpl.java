@@ -2,12 +2,12 @@ package com.taiyidu.taiyidulibrary.service.Impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.taiyidu.taiyiducommon.constant.UserContext;
 import com.taiyidu.taiyiducommon.exception.BusinessException;
-import com.taiyidu.taiyidulibrary.domain.dto.LoginDTO;
-import com.taiyidu.taiyidulibrary.domain.dto.LoginRespDto;
-import com.taiyidu.taiyidulibrary.domain.dto.RegisterDTO;
-import com.taiyidu.taiyidulibrary.domain.dto.SysUserDto;
+import com.taiyidu.taiyidulibrary.domain.dto.*;
+import com.taiyidu.taiyidulibrary.domain.po.DocFavorite;
 import com.taiyidu.taiyidulibrary.domain.po.SysUser;
+import com.taiyidu.taiyidulibrary.mapper.DocFavoriteMapper;
 import com.taiyidu.taiyidulibrary.mapper.UserManagerMapper;
 import com.taiyidu.taiyidulibrary.service.UserManagerService;
 import com.taiyidu.taiyidulibrary.utils.JwtUtil;
@@ -16,6 +16,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.DigestUtils;
 import org.springframework.util.StringUtils;
 
@@ -28,6 +29,7 @@ import java.util.HashMap;
 public class UserManagerServiceImpl implements UserManagerService {
     private final UserManagerMapper userManagerMapper;
     private final JwtUtil jwtUtil;
+    private final DocFavoriteMapper docFavoriteMapper;
 
     /**
      * 这个只是一个登录的接口应该不需要写redis，没有什么必要
@@ -97,5 +99,26 @@ public class UserManagerServiceImpl implements UserManagerService {
         sysUser.setCreateTime(LocalDateTime.now());
         sysUser.setUpdateTime(LocalDateTime.now());
         userManagerMapper.insert(sysUser);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void favorites(SaveFavoritesDoc saveFavoritesDoc) {
+        DocFavorite docFavorite = BeanUtil.copyProperties(saveFavoritesDoc, DocFavorite.class);
+        docFavorite.setCreateTime(LocalDateTime.now());
+        docFavorite.setUserId(UserContext.getUserId());
+        docFavoriteMapper.insert(docFavorite);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void unfavorites(SaveFavoritesDoc saveFavoritesDoc) {
+        if (saveFavoritesDoc == null || saveFavoritesDoc.getDocId() == null){
+            throw new BusinessException("参数错误");
+        }
+        LambdaQueryWrapper<DocFavorite> objectLambdaQueryWrapper = new LambdaQueryWrapper<>();
+        objectLambdaQueryWrapper.eq(DocFavorite::getUserId, UserContext.getUserId());
+        objectLambdaQueryWrapper.eq(DocFavorite::getDocId, saveFavoritesDoc.getDocId());
+        docFavoriteMapper.delete(objectLambdaQueryWrapper);
     }
 }

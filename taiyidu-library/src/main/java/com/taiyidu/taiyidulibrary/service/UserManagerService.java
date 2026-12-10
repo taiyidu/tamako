@@ -1,9 +1,6 @@
 package com.taiyidu.taiyidulibrary.service;
 
-import com.taiyidu.taiyidulibrary.domain.dto.LoginDTO;
-import com.taiyidu.taiyidulibrary.domain.dto.LoginRespDto;
-import com.taiyidu.taiyidulibrary.domain.dto.RegisterDTO;
-import com.taiyidu.taiyidulibrary.domain.dto.SysUserDto;
+import com.taiyidu.taiyidulibrary.domain.dto.*;
 
 public interface UserManagerService {
     LoginRespDto login(LoginDTO loginDTO);
@@ -11,4 +8,8 @@ public interface UserManagerService {
     SysUserDto getUserInfo();
 
     void register(RegisterDTO registerDTO);
+
+    void favorites(SaveFavoritesDoc saveFavoritesDoc);
+
+    void unfavorites(SaveFavoritesDoc saveFavoritesDoc);
 }

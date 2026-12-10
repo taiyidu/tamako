@@ -33,7 +33,12 @@ public class GatewayHeaderAuthFilter extends OncePerRequestFilter {
             
             SecurityContextHolder.getContext().setAuthentication(authentication);
         }
-        
-        filterChain.doFilter(request, response);
+
+        try {
+            filterChain.doFilter(request, response);
+        } finally {
+            // 请求结束后清理安全上下文，防止线程复用导致的数据串号
+            SecurityContextHolder.clearContext();
+        }
     }
 }

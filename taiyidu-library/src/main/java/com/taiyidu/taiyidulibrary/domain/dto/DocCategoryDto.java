@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 @Data
 public class DocCategoryDto implements Serializable {
     /** 父分类ID，0表示顶级分类 */
-    private Long parentId;
+    private Long id;
     /** 分类名称 */
     private String name;
 }
