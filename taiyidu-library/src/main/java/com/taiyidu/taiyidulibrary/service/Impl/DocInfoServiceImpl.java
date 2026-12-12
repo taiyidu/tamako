@@ -111,6 +111,11 @@ public class DocInfoServiceImpl implements DocInfoService{
         docFavoriteLambdaQueryWrapper.eq(DocFavorite::getUserId, userId);
         List<DocFavorite> docFavoritesList = docFavoriteMapper.selectList(docFavoriteLambdaQueryWrapper);
         List<Long> docIds = docFavoritesList.stream().map(DocFavorite::getDocId).collect(Collectors.toList());
+//        List<DocInfo> docInfos = Collections.emptyList();
+        if (docIds.isEmpty()) {
+//            docInfos = docInfoMapper.selectBatchIds(docIds);
+            throw new BusinessException(200,"你的书架上好像没有书籍呢");
+        }
         List<DocInfo> docInfos = docInfoMapper.selectBatchIds(docIds);
         return BeanUtil.copyToList(docInfos, DocPageInfoDto.class);
     }

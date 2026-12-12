@@ -1,10 +1,14 @@
 package com.taiyidu.taiyidufile.service.impl;
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.lang.UUID;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.crypto.digest.DigestUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.taiyidu.taiyiducommon.constant.UserContext;
 import com.taiyidu.taiyiducommon.exception.BusinessException;
 import com.taiyidu.taiyidufile.domain.dto.FileUploadDto;
+import com.taiyidu.taiyidufile.domain.dto.ShowDocFileDto;
 import com.taiyidu.taiyidufile.domain.po.DocFile;
 import com.taiyidu.taiyidufile.mapper.DocFileMapper;
 import com.taiyidu.taiyidufile.service.FileManagerService;
@@ -22,6 +26,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static org.bouncycastle.asn1.x500.style.RFC4519Style.name;
 
@@ -79,7 +84,7 @@ public class FileManagerServiceImpl implements FileManagerService {
         String principalStr = String.valueOf(auth.getPrincipal());
         docFile.setUploaderId(Long.valueOf(principalStr));
         docFile.setFileUrl(ossUtil.buildPublicUrl(objectName));
-        docFile.setFileType(bizType.equals("Book") ? 1 : 2);
+        docFile.setFileType(bizType.equals("BOOK") ? 1 : 2);
         docFile.setFileSize(file.getSize());
         docFile.setOriginalName(originalName);
         docFile.setFileMd5( DigestUtil.md5Hex(objectName));
@@ -97,5 +102,14 @@ public class FileManagerServiceImpl implements FileManagerService {
     private String getExtension(String name) {
         int i = name == null ? -1 : name.lastIndexOf('.');
         return (i > 0 && i < name.length() - 1) ? name.substring(i + 1).toLowerCase() : "bin";
+    }
+
+    @Override
+    public List<ShowDocFileDto> showUploadList() {
+        LambdaQueryWrapper<DocFile> docFileLambdaQueryWrapper = new LambdaQueryWrapper<>();
+        docFileLambdaQueryWrapper.eq(DocFile::getUploaderId, UserContext.getUserId());
+        docFileLambdaQueryWrapper.eq(DocFile::getFileType, 1);//展示的只有书籍
+        List<DocFile> docFiles = docFileMapper.selectList(docFileLambdaQueryWrapper);
+        return BeanUtil.copyToList(docFiles, ShowDocFileDto.class);
     }
 }

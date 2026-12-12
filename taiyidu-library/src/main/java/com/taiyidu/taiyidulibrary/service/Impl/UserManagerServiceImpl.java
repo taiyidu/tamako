@@ -84,6 +84,14 @@ public class UserManagerServiceImpl implements UserManagerService {
         if (!StringUtils.hasText(registerDTO.getPassword())) {
             throw new BusinessException("密码不能为空");
         }
+
+        //用户名会使用在登录的时候发送token如果有多个相同的用户名，在签发token的时候会返回一个list直接会发生数据库的报错所以这里必须使用不一样的用户名，但是昵称可以自定义
+        LambdaQueryWrapper<SysUser> sysUserLambdaQueryWrapper = new LambdaQueryWrapper<>();
+        sysUserLambdaQueryWrapper.eq(SysUser::getUsername, registerDTO.getUsername());
+        if (userManagerMapper.selectOne(sysUserLambdaQueryWrapper) != null) {
+            throw new BusinessException("用户名已存在，请换一个用户名再进行尝试");
+        }
+
         SysUser sysUser = new SysUser();
         if (!StringUtils.hasText(registerDTO.getNickname())){
             sysUser.setNickname(registerDTO.getNickname());
